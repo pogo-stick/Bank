@@ -1,64 +1,66 @@
-import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 public class BankAccount {
 
-    public final String accountNumber;
-    public final int initialBalance;
-    public int currentBalance;
-    public String transactionLog;
-    public final int creditLimit = 1000;
+    private final String accountNumber;
+    private int balance;
+    private static final int creditLimit = 1000;
+    private final List<Transaction> transactions;
 
 
     // constructors
-    public BankAccount(String accountNumber, int initialBalance, int currentBalance, String transactionLog) {
+    public BankAccount(String accountNumber, int balance) {
         this.accountNumber = accountNumber;
-        this.initialBalance = initialBalance;
-        this.currentBalance = currentBalance;
-        this.transactionLog = transactionLog;
+        this.balance = balance;
+        this.transactions = new ArrayList<>();
     }
 
-    public void withdraw(int amount) {
-        if (amount > 0 && currentBalance - amount >= -creditLimit) {
-            currentBalance -= amount;
-            transactionLog += "Withdrawal, " + amount + "$, " + Transactions.timestamp;
+    public BankAccount() {
+        this.accountNumber = "";
+        this.balance = 0;
+        this.transactions = new ArrayList<>();
+    }
+
+    public Transaction withdraw(int amount) {
+        Transaction.TransactionType type = Transaction.TransactionType.WITHDRAWAL;
+        TransactionStatus status = TransactionStatus.REJECTED;
+        if (balance + creditLimit >= amount) {
+            status = TransactionStatus.ACCEPTED;
+            balance -= amount;
+        }
+        return processTransaction(type, amount, status);
+    }
+
+    public Transaction deposit(int amount) {
+        Transaction.TransactionType type = Transaction.TransactionType.DEPOSIT;
+        balance = balance + amount;
+        return processTransaction(type, amount, TransactionStatus.ACCEPTED);
+    }
+
+    public void printTransactions() {
+        for (Transaction transaction : transactions) {
+            transaction.printDetails();
         }
     }
 
-    public void deposit(int amount) {
-        if (amount > 0) {
-            currentBalance += amount;
-        }
-    }
-
-    public void processTransaction(Transactions transaction) {
-        int amount = transaction.getAmount();
-        transaction.getTimestamp();
-
-        switch (transaction.getType()) {
-            case DEPOSIT:
-                deposit(amount);
-                break;
-            case WITHDRAWAL:
-                withdraw(amount);
-                break;
-        }
+    private Transaction processTransaction(Transaction.TransactionType type, int amount, TransactionStatus status) {
+        Transaction transaction = Transaction.create(type, amount, this.accountNumber, status);
+        transactions.add(transaction);
+        return transaction;
     }
 
     // setters and getters
-    public void setCurrentBalance(int currentBalance) {
-        this.currentBalance = currentBalance;
+    public void setBalance(int balance) {
+        this.balance = balance;
     }
 
-    public int getCurrentBalance() {
-        return currentBalance;
+    public int getBalance() {
+        return balance;
     }
 
     public String getAccountNumber() {
         return accountNumber;
-    }
-
-    public int getInitialBalance() {
-        return initialBalance;
     }
 
 

@@ -3,24 +3,14 @@ import java.util.List;
 import java.util.Scanner;
 
 public class ATM {
+    private static AccountManager manager = new AccountManager();
     public static List<BankAccount> accounts = new ArrayList<BankAccount>();
 
-    public static void addAccount(String accountNumber, int initialBalance, int currentBalance, String transactionLog) {
-        BankAccount newAccount = new BankAccount(accountNumber, initialBalance, currentBalance, transactionLog);
-        accounts.add(newAccount);
-    }
 
-    public static void main(String[] args) {
-        addAccount("SE125454626", 0, 0, "");
-        addAccount("SE125454627", 0, 0, "");
-        addAccount("SE125454628", 0, 0, "");
-        addAccount("SE125454629", 0, 0, "");
-        addAccount("SE125454630", 0, 0, "");
-        addAccount("SE125454631", 0, 0, "");
-        addAccount("SE125454632", 0, 0, "");
-        addAccount("SE125454633", 0, 0, "");
-        addAccount("SE125454634", 0, 0, "");
-        addAccount("SE125454635", 0, 0, "");
+    static void main(String[] args) {
+        for (int i = 0; i < 10; i++) {
+            manager.createAccount(0);
+        }
 
         Scanner scanner = new Scanner(System.in);
         System.out.println("Welcome to the ATM!\nPlease select an option:");
@@ -29,46 +19,15 @@ public class ATM {
 
         switch (choice) {
             case 1: {
-                System.out.println("Please choose which type of transaction you would like to make. \n1. Deposit\n2. Withdrawal\n");
-                if (scanner.nextInt() == 1) {
-                    System.out.println("Please enter the account number you would like to deposit to:");
-                    String accountNumber = scanner.next();
-                    System.out.println("Please enter the amount you would like to deposit:");
-                    int amount = scanner.nextInt();
-                    for (BankAccount account : accounts) {
-                        account.deposit(amount);
-                    }
-                } else {
-                    System.out.println("Please enter the account number you would like to withdraw from:");
-                    String accountNumber = scanner.next();
-                    System.out.println("Please enter the amount you would like to withdraw:");
-                    int amount = scanner.nextInt();
-                    for (BankAccount account : accounts) {
-                        account.withdraw(amount);
-                        if (account.getCurrentBalance() < 0) {
-                            System.out.println("Insufficient funds!");
-                        }
-                    }
-                }
+                handleTransaction(scanner);
                 break;
             }
             case 2: {
-                for (BankAccount account : accounts) {
-                    System.out.println("Please enter the account number you would like to check the balance of:");
-                    String accountNumber = scanner.next();
-                    System.out.println("Balance for account " + account.getAccountNumber() + ": " + account.getCurrentBalance());
-                }
+                checkBalance(scanner);
                 break;
             }
             case 3: {
-                for (BankAccount account : accounts) {
-                    System.out.println("Please enter the account number you would like to view the transactions for:");
-                    String accountNumber = scanner.next();
-                    System.out.println(account.transactionLog);
-                    if (account.transactionLog.isEmpty()) {
-                        System.out.println("No transactions found.");
-                    }
-                }
+                viewTransactions(scanner);
             }
             case 4: {
                 System.out.println("Thank you for using the ATM!");
@@ -78,5 +37,65 @@ public class ATM {
         }
     }
 
+    private static void viewTransactions(Scanner scanner) {
+        for (BankAccount account : accounts) {
+            System.out.println("Please enter the account number you would like to view the transactions for:");
+            String accountNumber = scanner.next();
+
+            boolean found = false;
+            for (BankAccount bankAccount : accounts) {
+                if (bankAccount.getAccountNumber().equals(accountNumber)) {
+                    bankAccount.printTransactions();
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                System.out.println("Account not found!");
+            }
+        }
+    }
+
+    private static void checkBalance(Scanner scanner) {
+        System.out.println("Please enter the account number you would like to check the balance of:");
+        String accountNumber = scanner.next();
+
+        boolean found = false;
+        for (BankAccount account : accounts) {
+            if (account.getAccountNumber().equals(accountNumber)) {
+                System.out.println("Your balance is: " + account.getBalance() + " $");
+                found = true;
+                break;
+            }
+            if (!found) {
+                System.out.println("Account not found!");
+            }
+        }
+    }
+
+    private static void handleTransaction(Scanner scanner) {
+        System.out.println("Please choose which type of transaction you would like to make. \n1. Deposit\n2. Withdrawal\n");
+        if (scanner.nextInt() == 1) {
+            System.out.println("Please enter the account number you would like to deposit to:");
+            String accountNumber = scanner.next();
+            System.out.println("Please enter the amount you would like to deposit:");
+            int amount = scanner.nextInt();
+            for (BankAccount account : accounts) {
+                account.deposit(amount);
+            }
+        } else {
+            System.out.println("Please enter the account number you would like to withdraw from:");
+            String accountNumber = scanner.next();
+            System.out.println("Please enter the amount you would like to withdraw:");
+            int amount = scanner.nextInt();
+            for (BankAccount account : accounts) {
+                account.withdraw(amount);
+                if (account.getBalance() < 0) {
+                    System.out.println("Insufficient funds!");
+                }
+            }
+        }
+    }
 
 }
+
